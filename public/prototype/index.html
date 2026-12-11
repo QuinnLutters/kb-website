@@ -1,0 +1,804 @@
+<title>My Library prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one app shell. Phone = bottom tab bar and swipeable rows; laptop = top navigation and 4-column grids.
+   Tokens follow "My Library Design System V3": Inter, blue-600 brand, neutral scale, 4px grid. */
+:root{
+  --bg:#FFFFFF; --surface:#F8F9FB; --surface-2:#F1F3F6; --fg:#12141A; --muted:#4C5466; --faint:#6B7385;
+  --border:#E3E6EC; --border-strong:#CDD2DB;
+  --primary:#2563EB; --primary-hover:#1D4ED8; --on-primary:#FFFFFF; --link:#1D4ED8;
+  --chip-on:#12141A; --on-chip-on:#FFFFFF;
+  --info-bg:#DBEAFE; --info-fg:#1E40AF; --info-line:#2563EB;
+  --ok-bg:#DCFCE7; --ok-fg:#166534; --ok-line:#16A34A;
+  --warn-bg:#FEF3C7; --warn-fg:#92400E; --warn-line:#D97706;
+  --err-bg:#FEE2E2; --err-fg:#991B1B; --err-line:#DC2626;
+  --danger:#DC2626; --overlay:rgba(18,20,26,.45); --focus:#2563EB;
+  --shadow-sm:0 1px 2px rgba(18,20,26,.06); --shadow-md:0 4px 6px rgba(18,20,26,.08); --shadow-lg:0 12px 12px rgba(18,20,26,.10); --shadow-xl:0 24px 24px rgba(18,20,26,.14);
+  --font:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --s1:.25rem;--s2:.5rem;--s3:.75rem;--s4:1rem;--s5:1.5rem;--s6:2rem;--s7:3rem;--s8:4rem;
+  --r-xs:4px;--r-sm:8px;--r-md:12px;--r-lg:16px;--r-xl:24px;--r-full:9999px;
+  --bw:1px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12141A; --surface:#1A1D24; --surface-2:#22262F; --fg:#F1F3F6; --muted:#CDD2DB; --faint:#9AA2B1;
+  --border:#363C4B; --border-strong:#4C5466; --link:#93C5FD;
+  --chip-on:#F1F3F6; --on-chip-on:#12141A;
+  --info-bg:#1E3A8A; --info-fg:#DBEAFE; --ok-bg:#14532D; --ok-fg:#DCFCE7; --warn-bg:#713F12; --warn-fg:#FEF3C7; --err-bg:#7F1D1D; --err-fg:#FEE2E2;
+  --overlay:rgba(0,0,0,.6); --focus:#93C5FD; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#12141A; --surface:#1A1D24; --surface-2:#22262F; --fg:#F1F3F6; --muted:#CDD2DB; --faint:#9AA2B1;
+  --border:#363C4B; --border-strong:#4C5466; --link:#93C5FD;
+  --chip-on:#F1F3F6; --on-chip-on:#12141A;
+  --info-bg:#1E3A8A; --info-fg:#DBEAFE; --ok-bg:#14532D; --ok-fg:#DCFCE7; --warn-bg:#713F12; --warn-fg:#FEF3C7; --err-bg:#7F1D1D; --err-fg:#FEE2E2;
+  --overlay:rgba(0,0,0,.6); --focus:#93C5FD; color-scheme:dark }
+/* Accessibility modes (Settings) */
+html.hc{ --muted:var(--fg); --faint:var(--fg); --border:var(--fg); --border-strong:var(--fg); --bw:2px }
+html.ul a, html.ul .linkish{ text-decoration:underline!important }
+html.t125{font-size:125%} html.t150{font-size:150%}
+html.simple .btn{min-height:3.25rem;font-size:1.125rem}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+html.rm *{transition:none!important;animation:none!important}
+
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:1rem;line-height:1.5;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+*{box-sizing:border-box}
+h1,h2,h3,h4{margin:0;text-wrap:balance}
+p{margin:0}
+a{color:var(--link)}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.overline{font-size:.75rem;line-height:1rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.caption{font-size:.75rem;line-height:1rem;font-weight:500;color:var(--muted)}
+.small{font-size:.875rem;line-height:1.25rem}
+.muted{color:var(--muted)}
+.h1{overflow-wrap:anywhere;font-size:1.75rem;line-height:2.25rem;font-weight:600;letter-spacing:-.25px}
+.h4{font-size:1.25rem;line-height:1.75rem;font-weight:600}
+@media (min-width:768px){.h1{font-size:2.25rem;line-height:2.75rem;letter-spacing:-.5px}.h4{font-size:1.375rem;line-height:1.875rem}}
+
+/* Header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:var(--bw) solid var(--border)}
+.top .wrap{display:flex;align-items:center;gap:var(--s4);min-height:3.5rem}
+.brand{font-weight:700;font-size:1.125rem;text-decoration:none;color:var(--fg);margin-right:auto}
+.topnav{display:none;gap:var(--s5);align-items:stretch;align-self:stretch}
+.topnav a{display:flex;align-items:center;text-decoration:none;color:var(--muted);font-size:.9375rem;border-bottom:3px solid transparent;padding-top:3px}
+.topnav a[aria-current="page"]{color:var(--fg);font-weight:600;border-bottom-color:var(--primary)}
+.avatar{width:2.25rem;height:2.25rem;border-radius:var(--r-full);background:var(--surface-2);border:var(--bw) solid var(--border);display:grid;place-items:center;font-weight:600;font-size:.8125rem;text-decoration:none;color:var(--fg);flex:none}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:var(--bw) solid var(--border);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:.5rem 0 .4rem;font-size:.75rem;text-decoration:none;color:var(--muted);min-height:3.5rem}
+.tabbar a[aria-current="page"]{color:var(--fg);font-weight:600}
+.tabbar a[aria-current="page"] svg{color:var(--primary)}
+.tabbar svg{width:1.375rem;height:1.375rem}
+main:focus{outline:none}
+main{padding-block:var(--s5) calc(5rem + env(safe-area-inset-bottom,0px))}
+@media (min-width:768px){.topnav{display:flex}.tabbar{display:none}main{padding-block:var(--s6) var(--s8)}}
+.nonav .top,.nonav .tabbar{display:none}
+.nonav main{padding-bottom:var(--s6)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:2.75rem;padding:0 1.125rem;border-radius:var(--r-sm);border:var(--bw) solid transparent;font-weight:600;font-size:.9375rem;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .15s,border-color .15s}
+.btn svg{width:1.125rem;height:1.125rem;flex:none}
+.btn-primary{background:var(--primary);color:var(--on-primary)}
+.btn-primary:hover{background:var(--primary-hover)}
+.btn-secondary{background:var(--bg);color:var(--fg);border-color:var(--border-strong)}
+.btn-secondary:hover{background:var(--surface-2);border-color:var(--fg)}
+.btn-ghost{background:transparent;color:var(--link)}
+.btn-ghost:hover{background:var(--info-bg)}
+.btn-lg{min-height:3.25rem;font-size:1.0625rem;padding:0 1.5rem}
+.btn-block{width:100%;white-space:normal;padding-top:.5rem;padding-bottom:.5rem;line-height:1.25}
+.btn[disabled]{background:var(--surface-2);color:var(--faint);border-color:transparent;cursor:not-allowed}
+.btn.on{background:var(--ok-bg);color:var(--ok-fg);border-color:var(--ok-line)}
+.iconbtn{display:inline-flex;align-items:center;gap:.375rem;background:none;border:0;padding:.5rem 0;color:var(--link);font-weight:600;cursor:pointer;text-decoration:none;font-size:.9375rem}
+.iconbtn svg{width:1.125rem;height:1.125rem}
+
+/* Chips */
+.chips{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.chip{display:inline-flex;align-items:center;gap:.375rem;min-height:2.75rem;padding:0 1rem;border-radius:var(--r-full);border:var(--bw) solid var(--border-strong);background:var(--bg);font-weight:500;font-size:.9375rem;cursor:pointer}
+.chip svg{width:1rem;height:1rem}
+.chip[aria-pressed="true"]{background:var(--chip-on);color:var(--on-chip-on);border-color:var(--chip-on);font-weight:600}
+.chip:hover{border-color:var(--fg)}
+.seg{display:inline-flex;background:var(--surface-2);border-radius:var(--r-full);padding:4px;gap:4px}
+.seg button{min-height:2.5rem;padding:0 1.125rem;border-radius:var(--r-full);border:0;background:transparent;font-weight:500;cursor:pointer;color:var(--muted)}
+.seg button[aria-selected="true"]{background:var(--chip-on);color:var(--on-chip-on);font-weight:600}
+
+/* Cards */
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(10.5rem,46%);gap:var(--s4);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:var(--s2);margin-right:calc(-1 * max(16px,env(safe-area-inset-right,0px)));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.row>*{scroll-snap-align:start;min-width:0}
+@media (min-width:768px){.row{grid-auto-flow:row;grid-template-columns:repeat(4,1fr);overflow:visible;margin-right:0;padding-right:0}}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s5) var(--s4)}
+@media (min-width:768px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1024px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.card{display:flex;flex-direction:column;gap:var(--s2);min-width:0}
+.card-link{display:flex;flex-direction:column;gap:.375rem;text-decoration:none;color:var(--fg);border-radius:var(--r-md)}
+.card-link:hover .card-title{text-decoration:underline}
+.thumb{width:100%;max-width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r-md);background:var(--surface-2);display:block}
+.card-title{font-weight:600;font-size:.9375rem;line-height:1.3rem}
+.card-meta{font-size:.8125rem;color:var(--muted)}
+.reason{display:inline-flex;align-items:flex-start;gap:.375rem;background:none;border:0;padding:.25rem 0;margin:0;text-align:left;color:var(--link);font-size:.8125rem;line-height:1.15rem;font-weight:500;cursor:pointer}
+.reason svg{width:.95rem;height:.95rem;flex:none;margin-top:.1rem}
+.reason:hover{text-decoration:underline}
+.badge{display:inline-flex;align-items:center;gap:.25rem;border-radius:var(--r-full);padding:.125rem .625rem;font-size:.75rem;font-weight:600;line-height:1.25rem}
+.b-new{background:var(--info-bg);color:var(--info-fg)} .b-ok{background:var(--ok-bg);color:var(--ok-fg)} .b-priv{background:var(--surface-2);color:var(--muted)} .b-warn{background:var(--warn-bg);color:var(--warn-fg)} .b-free{background:var(--ok-bg);color:var(--ok-fg)}
+
+/* Messages */
+.msg{display:flex;gap:.625rem;align-items:flex-start;padding:.875rem 1rem;border-radius:var(--r-sm);border-left:4px solid;font-size:.9375rem}
+.msg svg{width:1.25rem;height:1.25rem;flex:none;margin-top:.05rem}
+.msg b{font-weight:600}
+.m-info{background:var(--info-bg);color:var(--info-fg);border-color:var(--info-line)}
+.m-ok{background:var(--ok-bg);color:var(--ok-fg);border-color:var(--ok-line)}
+.m-warn{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-line)}
+.m-err{background:var(--err-bg);color:var(--err-fg);border-color:var(--err-line)}
+
+/* Forms */
+.field{display:flex;flex-direction:column;gap:.375rem}
+.field label,.label{font-weight:600;font-size:.9375rem}
+.input,.textarea{width:100%;min-height:2.75rem;padding:.625rem .875rem;border-radius:var(--r-sm);border:var(--bw) solid var(--border-strong);background:var(--bg)}
+.textarea{min-height:7rem;resize:vertical}
+.input:focus,.textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--info-bg)}
+.input.bad{border-color:var(--err-line)}
+.help{font-size:.8125rem;color:var(--muted)}
+.err{display:flex;gap:.375rem;align-items:center;font-size:.8125rem;color:var(--err-fg);font-weight:500}
+html:not([data-theme="dark"]) .err{color:#B91C1C}
+.err svg{width:1rem;height:1rem}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);padding:var(--s3) 0}
+.switch{position:relative;width:3rem;height:1.75rem;flex:none;border-radius:var(--r-full);background:var(--border-strong);border:0;cursor:pointer;transition:background .15s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:calc(1.75rem - 6px);height:calc(1.75rem - 6px);border-radius:50%;background:#fff;box-shadow:var(--shadow-sm);transition:transform .15s}
+.switch[aria-checked="true"]{background:var(--primary)}
+.switch[aria-checked="true"]::after{transform:translateX(1.25rem)}
+.switch-wrap{display:flex;align-items:center;gap:.5rem;font-weight:600;font-size:.875rem}
+.pickcard{display:flex;flex-direction:column;align-items:flex-start;gap:.25rem;text-align:left;padding:1rem;border-radius:var(--r-md);border:var(--bw) solid var(--border-strong);background:var(--bg);cursor:pointer;position:relative;min-height:6.5rem}
+.pickcard[aria-pressed="true"]{border:2px solid var(--primary);background:var(--info-bg);color:var(--info-fg)}
+.pickcard .ico{width:2rem;height:2rem;border-radius:var(--r-sm);background:var(--surface-2);display:grid;place-items:center;color:var(--fg)}
+.pickcard[aria-pressed="true"] .ico{background:var(--bg)}
+.pickcard .ico svg{width:1.125rem;height:1.125rem}
+.pickcard .tick{position:absolute;top:.75rem;right:.75rem;color:var(--primary);display:none}
+.pickcard[aria-pressed="true"] .tick{display:block}
+.pickcard .t{font-weight:600}
+.pickcard .d{font-size:.8125rem;color:var(--muted)}
+.pickcard[aria-pressed="true"] .d{color:var(--info-fg)}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;text-align:center;border:2px dashed var(--border-strong);border-radius:var(--r-md);padding:var(--s5);background:var(--surface);cursor:pointer;min-height:10rem}
+.drop:hover{border-color:var(--primary)}
+.drop svg{width:2rem;height:2rem;color:var(--muted)}
+.samples{display:flex;gap:var(--s3);flex-wrap:wrap}
+.sample{border:2px solid transparent;border-radius:var(--r-md);padding:0;background:none;cursor:pointer;width:7.5rem;text-align:left}
+.sample img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block}
+.sample span{display:block;font-size:.75rem;color:var(--muted);padding:.25rem .125rem}
+.sample[aria-pressed="true"]{border-color:var(--primary)}
+.progress{display:grid;grid-template-columns:repeat(2,1fr);gap:.375rem}
+.progress i{height:4px;border-radius:2px;background:var(--border)}
+.progress i.on{background:var(--primary)}
+
+/* Books: covers are drawn, so no real (copyrighted) covers are needed */
+.bookthumb{display:grid;place-items:center;width:100%;aspect-ratio:4/3;border-radius:var(--r-md);background:var(--surface-2);overflow:hidden}
+.hero .bookthumb{border-radius:var(--r-lg)}
+.cover{position:relative;display:block;width:44%;aspect-ratio:2/3;container-type:inline-size;border-radius:2px 5px 5px 2px;overflow:hidden;background:var(--c1);color:var(--c2);box-shadow:var(--shadow-md)}
+.cover::after{content:"";position:absolute;inset:0 auto 0 0;width:5%;background:rgba(0,0,0,.16)}
+.cover svg{position:absolute;inset:0;width:100%;height:100%}
+.cover b{position:absolute;left:12%;right:7%;top:7%;font-size:13.5cqw;line-height:1.08;font-weight:700;letter-spacing:-.02em}
+.cover i{position:absolute;left:12%;right:7%;bottom:5%;font-style:normal;font-size:7.5cqw;line-height:1.1;font-weight:500}
+.eventcard .bookthumb{aspect-ratio:1;border-radius:var(--r-sm)} .eventcard .cover{width:58%}
+.branches{list-style:none;margin:0;padding:0}
+.branches li{display:flex;justify-content:space-between;gap:var(--s4);padding:.625rem 0;border-top:var(--bw) solid var(--border);font-size:.9375rem}
+.branches li span:last-child{text-align:right;color:var(--muted)}
+
+/* Pages */
+.stack{display:flex;flex-direction:column}
+.g1{gap:var(--s1)}.g2{gap:var(--s2)}.g3{gap:var(--s3)}.g4{gap:var(--s4)}.g5{gap:var(--s5)}.g6{gap:var(--s6)}.g7{gap:var(--s7)}
+.between{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);flex-wrap:wrap}
+.narrow{max-width:40rem}
+.welcome{min-height:calc(100vh - 6rem);display:flex;flex-direction:column;justify-content:space-between;gap:var(--s6);max-width:40rem;margin:0 auto}
+.counter{font-size:.875rem;font-weight:600;color:var(--muted)}
+.detail{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s6)}
+@media (min-width:900px){.detail{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}.detail .hero{position:sticky;top:5rem}}
+.hero img{width:100%;max-width:100%;border-radius:var(--r-lg);aspect-ratio:4/3;object-fit:cover;display:block;background:var(--surface-2)}
+.hero .credit{margin-top:.375rem}
+.quote{font-size:1.0625rem;line-height:1.75rem;border-left:3px solid var(--border-strong);padding-left:var(--s4)}
+.panel{border:var(--bw) solid var(--border);border-radius:var(--r-md);padding:var(--s4);background:var(--bg)}
+.panel-soft{background:var(--surface);border-radius:var(--r-md);padding:var(--s4) var(--s5)}
+.ing{list-style:none;margin:0;padding:0;display:grid;gap:.25rem}
+.ing label{display:flex;gap:.625rem;align-items:flex-start;padding:.375rem 0;cursor:pointer}
+.ing input{width:1.25rem;height:1.25rem;margin:.15rem 0 0;accent-color:var(--primary);flex:none}
+.ing input:checked+span{text-decoration:line-through;color:var(--muted)}
+.steps{margin:0;padding:0;list-style:none;display:grid;gap:var(--s4);counter-reset:s}
+.steps li{display:grid;grid-template-columns:2rem 1fr;gap:var(--s3);counter-increment:s}
+.steps li::before{content:counter(s);width:2rem;height:2rem;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;font-weight:600;font-size:.875rem}
+.facts{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s5);font-size:.9375rem}
+.facts span{display:inline-flex;align-items:center;gap:.375rem}
+.facts svg{width:1.125rem;height:1.125rem;color:var(--muted)}
+.eventcard{display:grid;grid-template-columns:5.5rem 1fr;gap:var(--s3);align-items:center;text-decoration:none;color:var(--fg);border:var(--bw) solid var(--border);border-radius:var(--r-md);padding:var(--s3)}
+.eventcard img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--r-sm)}
+.eventcard:hover{border-color:var(--fg)}
+.audio{display:flex;align-items:center;gap:var(--s3);padding:var(--s3);border-radius:var(--r-md);background:var(--surface-2)}
+.play{width:2.75rem;height:2.75rem;border-radius:50%;border:0;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;cursor:pointer;flex:none}
+.play svg{width:1.25rem;height:1.25rem}
+.bar{flex:1;height:6px;border-radius:3px;background:var(--border-strong);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--primary)}
+.contrib{display:grid;grid-template-columns:6rem 1fr;gap:var(--s4);align-items:start;padding:var(--s4) 0;border-bottom:var(--bw) solid var(--border)}
+.contrib img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r-sm);background:var(--surface-2)}
+.contrib:last-child{border-bottom:0}
+.empty{text-align:center;padding:var(--s6) var(--s4);border:2px dashed var(--border);border-radius:var(--r-md);color:var(--muted)}
+.setting{display:flex;justify-content:space-between;align-items:center;gap:var(--s4);padding:var(--s4) 0;border-bottom:var(--bw) solid var(--border)}
+.setting:last-child{border-bottom:0}
+.note{font-size:.8125rem;color:var(--faint)}
+footer{margin-top:var(--s7);padding-top:var(--s4);border-top:var(--bw) solid var(--border)}
+
+/* Sheet + toast */
+.scrim{position:fixed;inset:0;background:var(--overlay);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:32rem;border-radius:var(--r-xl) var(--r-xl) 0 0;padding:var(--s5) max(20px,env(safe-area-inset-right,0px)) calc(var(--s5) + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));box-shadow:var(--shadow-xl);max-height:90vh;overflow:auto;animation:up .2s ease-out}
+@media (min-width:768px){.scrim{align-items:center}.sheet{border-radius:var(--r-xl);padding:var(--s6)}}
+@keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+.why{list-style:none;margin:0;padding:0;display:grid;gap:var(--s3)}
+.why li{display:grid;grid-template-columns:2rem 1fr;gap:var(--s3);align-items:start}
+.why .wi{width:2rem;height:2rem;border-radius:var(--r-sm);background:var(--info-bg);color:var(--info-fg);display:grid;place-items:center}
+.why .wi svg{width:1rem;height:1rem}
+.toast{position:fixed;left:50%;bottom:calc(5.25rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;background:var(--fg);color:var(--bg);padding:.75rem 1.125rem;border-radius:var(--r-sm);font-weight:500;font-size:.9375rem;box-shadow:var(--shadow-lg);width:max-content;max-width:calc(100vw - 32px);display:flex;gap:.5rem;align-items:center}
+.toast svg{width:1.125rem;height:1.125rem;flex:none}
+@media (min-width:768px){.toast{bottom:2rem}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:-999px;top:0;z-index:60;background:var(--bg);padding:.5rem 1rem}
+.skip:focus{left:1rem}
+</style>
+
+<a class="skip" href="#main" id="skiplink">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#feed">My Library</a>
+  <nav class="topnav" aria-label="Main">
+    <a href="#feed" data-nav="feed">Feed</a>
+    <a href="#archive" data-nav="archive">Archive</a>
+    <a href="#share" data-nav="share">Share a memory</a>
+    <a href="#profile" data-nav="profile">Profile</a>
+  </nav>
+  <a class="avatar" href="#profile" aria-label="Your profile">L</a>
+</div></header>
+<main id="main" tabindex="-1"><div class="wrap" id="view"></div></main>
+<nav class="tabbar" aria-label="Main">
+  <a href="#feed" data-nav="feed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Feed</a>
+  <a href="#archive" data-nav="archive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg>Archive</a>
+  <a href="#share" data-nav="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Share</a>
+  <a href="#profile" data-nav="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Profile</a>
+</nav>
+<div id="layer"></div>
+<div id="live" class="sr" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- Icons ---------- */
+const P={
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+ check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+ back:'<path d="M15 5l-7 7 7 7"/>',
+ x:'<path d="M6 6l12 12M18 6 6 18"/>',
+ pin:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ door:'<path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17M3 21h18M15 12h.01"/>',
+ heart:'<path d="M12 20s-7.5-4.6-9-9.5C2 7 4.3 4 7.5 4c2 0 3.5 1.2 4.5 2.6C13 5.2 14.5 4 16.5 4 19.7 4 22 7 21 10.5 19.5 15.4 12 20 12 20z"/>',
+ bookmark:'<path d="M6 3h12v18l-6-4-6 4z"/>',
+ spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.8 3 2.6 3.5 5.2"/>',
+ photo:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 8"/>',
+ recipe:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h3"/>',
+ song:'<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+ story:'<path d="M4 5h11a3 3 0 0 1 3 3v12H7a3 3 0 0 1-3-3z"/><path d="M8 9h6M8 13h6"/>',
+ upload:'<path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',
+ warn:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',
+ err:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m9 9 6 6M15 9l-6 6"/>',
+ ok:'<circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/>',
+ playic:'<path d="M8 5v14l11-7z"/>',
+ pause:'<path d="M8 5v14M16 5v14"/>',
+ book:'<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v16H5.5A1.5 1.5 0 0 0 4 20.5z"/><path d="M4 20.5A1.5 1.5 0 0 0 5.5 22H20"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>'
+};
+const ic=(n,cls)=>`<svg ${cls?`class="${cls}"`:''} viewBox="0 0 24 24" fill="${n==='playic'?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Example content ---------- */
+const INTERESTS=['Books','Music','Crafts','Local history','Food & recipes','Film','Games','Events','Nature','Art'];
+const DEFAULT_INTERESTS=['Crafts','Music','Local history'];
+const EVENTS={
+ baking:{title:'Baking workshop: old family recipes',img:'apple-pie-2',date:'Saturday 12 December',time:'14:00 to 16:00',room:'Room 2, first floor',spots:'6 places left',tags:['Food & recipes','Crafts','Events'],text:'Bring a recipe from your family, or pick one from the community archive. We bake two of them together and write down the story behind each recipe for the archive. Aprons and ingredients are provided.',why:['Linked to the recipe you looked at','Because you picked Food & recipes']},
+ crochet:{title:'Crochet café night',img:'crochet-2',date:'Wednesday 9 December',time:'19:00 to 21:00',room:'Reading café, ground floor',spots:'Walk in, no sign-up',tags:['Crafts','Events'],text:'Bring your own project or learn the basics with a volunteer. Hooks and wool are on the table. Coffee and tea are on the house.',why:['Because you picked Crafts','Popular with people aged 18 to 30']},
+ talk:{title:'Local history talk: Tilburg in old photos',img:'street-1930',date:'Thursday 10 December',time:'19:30 to 21:00',room:'Theatre hall',spots:'40 places left',tags:['Local history','Events'],text:'A local historian shows photos of Tilburg streets from 1900 to 1980, many shared by people from the area. Bring your own old photos: the library can scan them for the archive on the spot.',why:['Because you picked Local history','Happening this week']},
+ games:{title:'Study break: board games',img:'boardgames',date:'Friday 11 December',time:'15:00 to 17:00',room:'Study floor, game corner',spots:'Walk in, no sign-up',tags:['Games','Events'],text:'Need a break from studying? Join a quick game with other students. Games from the library collection, from short card games to a full round of Monopoly.',why:['Popular with students near you','Happening this week']},
+ bookclub:{title:'Book club for 20-somethings',img:'library',date:'Tuesday 15 December',time:'19:30 to 21:00',room:'Reading café, ground floor',spots:'4 places left',tags:['Books','Events'],text:'A monthly book club for people in their twenties. This month we read The Last Night Tram, a short novel you can borrow at your branch. English and Dutch books both welcome.',why:['Popular with people aged 18 to 30','Happening this month']},
+ meetup:{title:'Meetup: memories of old Tilburg streets',img:'street-1930',date:'Saturday 19 December',time:'11:00 to 12:30',room:'Reading café, ground floor',spots:'12 places left',tags:['Local history','Events'],text:'This meetup grew from memories people shared in the archive. Look at old street photos together, tell the stories behind them, and help put names and years to them.',why:['Because you shared a street photo','People who shared similar memories are going']}
+};
+const ITEMS={
+ 'apple-pie':{type:'RECIPE',kind:'memory',title:"Grandma's apple pie from Oisterwijk",img:'apple-pie',era:'1970s',place:'Oisterwijk',theme:'Food & recipes',by:'Anne, 74',saves:12,tags:['Food & recipes','Local history'],event:'baking',
+  story:"My grandmother baked this every Sunday for the market in Oisterwijk. Her secret was a pinch of cinnamon in the dough as well as in the apples. The handwritten card is still in our family, and the library scanned it for me so I could share it here.",
+  recipe:{serves:'8 slices',time:'1 hour 45 minutes',ing:['300 g self-raising flour','200 g cold butter, in cubes','150 g light brown sugar','1 pinch of salt','1 teaspoon cinnamon, for the dough','2 eggs (one for the dough, one for brushing)','1.25 kg apples (Goudrenet or Elstar)','75 g raisins, soaked in warm water','2 tablespoons sugar','2 teaspoons cinnamon, for the filling','Juice of half a lemon','2 tablespoons breadcrumbs'],
+  steps:['Heat the oven to 175°C and grease a 24 cm springform tin.','Mix the flour, brown sugar, salt and a teaspoon of cinnamon. Rub in the butter until it looks like breadcrumbs, then add one egg and knead it into a dough. Keep a third aside for the top.','Press the rest of the dough into the tin, over the bottom and up the sides. Sprinkle the breadcrumbs over the bottom so it stays crisp.','Peel, core and slice the apples. Mix them with the drained raisins, sugar, cinnamon and lemon juice, and fill the tin.','Roll the last of the dough into strips and lay them over the top in a lattice. Brush with the beaten egg.','Bake for about an hour, until golden brown. Let it cool in the tin before you take it out. Grandma always served it with whipped cream.']},
+  why:['Because you picked Food & recipes','Shared near you, in Oisterwijk','Saved by 12 people this month']},
+ 'pea-soup':{type:'RECIPE',kind:'memory',title:"Grandpa's pea soup",img:'pea-soup',era:'1960s',place:'Tilburg',theme:'Food & recipes',by:'Henk, 81',saves:9,tags:['Food & recipes'],event:'baking',
+  story:"On the first frosty Saturday of the winter, my father made a pan of pea soup big enough for the whole street. It had to stand overnight, because it tastes best on the second day. He always said a spoon should stand up in it.",
+  recipe:{serves:'6 bowls',time:'2 hours, plus a night to rest',ing:['500 g split peas, rinsed','2 litres water','500 g pork belly or 2 pork chops','1 smoked sausage (rookworst)','1 small celeriac, diced','2 carrots, diced','2 leeks, in rings','1 onion, chopped','1 potato, diced','A bunch of celery leaves, chopped','Salt and pepper','Rye bread and bacon, to serve'],
+  steps:['Put the peas, water and pork in a large pan. Bring to the boil and skim off the foam.','Let it simmer for an hour with the lid half on. Stir often, so the peas do not stick to the bottom.','Take out the meat. Add the celeriac, carrots, leek, onion and potato, and simmer for another 30 minutes.','Cut the meat into small pieces and put it back. Warm the sausage in the soup for the last 15 minutes, then slice it.','Stir in the celery leaves and season with salt and pepper.','Let it rest overnight and warm it up slowly the next day. Serve with rye bread and bacon.']},
+  why:['Because you picked Food & recipes','Shared near you, in Tilburg']},
+ 'speculaas':{type:'RECIPE',kind:'memory',title:'Speculaas from the market',img:'speculaas',era:'1950s',place:'Tilburg',theme:'Food & recipes',by:'Marja, 68',saves:21,tags:['Food & recipes','Crafts'],event:'baking',
+  story:"Every Saturday in December, my mother bought speculaas at the baker's stall on the market. When I was ten, the baker gave her one of his old wooden moulds, and from then on we made our own. I still use that mould every year.",
+  recipe:{serves:'About 20 biscuits',time:'40 minutes, plus a night to rest',ing:['250 g plain flour','175 g dark brown sugar (basterdsuiker)','150 g cold butter, in cubes','2 tablespoons milk','1 teaspoon baking powder','10 g speculaas spices (cinnamon, nutmeg, cloves, ginger, white pepper, cardamom)','1 pinch of salt','Rice flour, for the mould','Flaked almonds (optional)'],
+  steps:['Mix the flour, baking powder, spices, salt and sugar in a bowl.','Rub in the butter, add the milk and knead into a smooth dough. Wrap it and let it rest in the fridge overnight. My mother always did this, for the flavour.','Dust the wooden mould with rice flour, press the dough in firmly and cut off what sticks out. Tap the shape out onto a baking tray. No mould? Roll the dough 5 mm thick and cut out shapes.','Press a few flaked almonds onto the back, if you like.','Bake at 170°C for 20 to 25 minutes, until firm and dark. Let them cool on a rack before you eat them.']},
+  why:['Because you picked Food & recipes','Saved by 21 people this month']},
+ 'bakery':{type:'PHOTO',kind:'memory',title:'Three generations in the bakery, 1979',img:'bakery',era:'1970s',place:'Tilburg',theme:'Streets & buildings',by:'Peter, 58',saves:7,tags:['Local history','Food & recipes'],
+  story:"My grandmother, my father and my uncle in the bakery behind our shop. The bread went out at six in the morning, and as a boy I was allowed to help on Saturdays.",why:['Because you picked Local history']},
+ 'christmas':{type:'STORY',kind:'memory',title:'Christmas dinner, 1985',img:'christmas',era:'1980s',place:'Oisterwijk',theme:'Celebrations',by:'Ria, 66',saves:5,tags:['Local history'],
+  story:"For years the whole family came to our house for Christmas, twenty people around tables we borrowed from the neighbours. Everyone brought one dish. My aunt's stuffed turkey was always the last thing left.",why:['Shared near you, in Oisterwijk']},
+ 'canteen':{type:'PHOTO',kind:'memory',title:'School canteen, 1992',img:'canteen',era:'1990s',place:'Tilburg',theme:'School days',by:'Sven, 44',saves:3,tags:[],
+  story:"Lunch break at primary school. We ate our sandwiches at long tables and swapped whatever was in our lunch boxes.",why:['Not one of your interests','Popular with people near you this week','We mix in a few of these, so your feed does not only show what you already know']},
+ 'street-1930':{type:'PHOTO',kind:'memory',title:'Tilburg street, around 1930',img:'street-1930',era:'Before 1950',place:'Tilburg',theme:'Streets & buildings',by:'Library archive',saves:15,tags:['Local history'],
+  story:"A shopping street in Tilburg between 1928 and 1930, with a handcart in the middle of the road. Do you know which street this is? Tell us at the desk.",why:['Because you picked Local history','Shared near you, in Tilburg']},
+ 'market':{type:'PHOTO',kind:'memory',title:'Market day, 1970s',img:'market',era:'1970s',place:'Amsterdam',theme:'Streets & buildings',by:'Wim, 70',saves:8,tags:['Local history'],
+  story:"Saturday market at the Waterlooplein, where my parents took us to buy fabric. You could find anything there, from old radios to winter coats.",why:['Because you picked Local history','Saved by 8 people this month']},
+ 'fanfare':{type:'SONG',kind:'memory',title:'Carnival fanfare on cassette, 1982',img:'cassette',era:'1980s',place:'Tilburg',theme:'Music',by:'Kees, 63',saves:6,tags:['Music','Local history'],audio:'3:42',
+  story:"My father recorded our fanfare during the carnival parade with this cassette recorder. You can hear the crowd singing along at the end.",why:['Because you picked Music','Shared near you, in Tilburg']}
+};
+/* Books are made up for this prototype. at = [branch, copies on the shelf, note]. The first branch is Lotte's own. */
+const HOME='Central library';
+const BOOKS={
+ 'crochet-book':{title:'The Crochet Handbook',author:'Mila Verhagen',genre:'Crafts',lang:'English',pages:176,tags:['Crafts','Books'],c:['#B4532A','#FFF1E0'],art:'loops',at:[[HOME,2,'First floor, crafts'],['Oisterwijk',1,'']],event:'crochet',
+  story:'A practical guide to crochet for beginners and people who want to pick it up again: stitches, reading patterns, and twenty small projects, from a phone case to a blanket.',why:['On the shelf at your branch','Goes with the crochet café night']},
+ 'night-tram':{title:'The Last Night Tram',author:'Noor Hendriks',genre:'Novel',lang:'English',pages:164,tags:['Books'],c:['#1B2A52','#FFE08A'],art:'tram',at:[[HOME,3,'Ground floor, novels in English'],['Oisterwijk',0,'On loan']],event:'bookclub',
+  story:'Five strangers share the last tram of the night. When it stops between two stations, they have until morning to find out why each of them is on it. A short novel you can finish in a weekend.',why:['This month in the book club for 20-somethings','On the shelf at your branch']},
+ 'low-water':{title:'Letters from Low Water',author:'Ines Maas',genre:'Novel',lang:'English',pages:288,tags:['Books','Nature'],c:['#0F5C5C','#E3FBF4'],art:'waves',at:[[HOME,0,'On loan, back around 18 December'],['Oisterwijk',1,'']],
+  story:'After a dry summer, an old village appears at the bottom of a lake. A young biologist finds letters there, and starts looking for the person who wrote them.',why:['Often borrowed by people aged 18 to 30','On the shelf in Oisterwijk, near you']},
+ 'soup-book':{title:'Soep voor de hele straat',author:'Joost van Gils',genre:'Cookbook',lang:'Dutch',pages:142,tags:['Food & recipes'],c:['#3F6B2E','#FFF6D6'],art:'bowl',at:[[HOME,1,'First floor, cooking'],['Oisterwijk',2,'']],event:'baking',memory:'pea-soup',
+  story:'Forty soups for a full table, from a quick tomato soup to one that has to stand overnight. With stories from the streets and kitchens where they were made.',why:['Goes with recipes people shared in the archive','On the shelf at your branch']},
+ 'tilburg-book':{title:'Tilburg, straat voor straat',author:'Ad Smulders',genre:'Local history',lang:'Dutch',pages:208,tags:['Local history'],c:['#7A2E3A','#FCE7D8'],art:'houses',at:[[HOME,2,'Second floor, local history']],event:'talk',memory:'street-1930',
+  story:'A walk through the city in old and new photos. Each street gets one page, with the shops, factories and families that used to be there.',why:['Goes with old photos people shared in the archive','On the shelf at your branch']},
+ 'brass-book':{title:'Loud Streets',author:'Tom Rademakers',genre:'Music',lang:'English',pages:192,tags:['Music'],c:['#D9A514','#2A1B05'],art:'horn',at:[[HOME,0,'Not in this branch'],['Oisterwijk',1,'']],memory:'fanfare',
+  story:'Why do people in the south walk through the streets with a trumpet every year? A short history of brass bands and carnival, told by the people who play in them.',why:['Goes with a carnival recording in the archive','Often borrowed near you']},
+ 'games-book':{title:'One More Round',author:'Sanne de Wit',genre:'Games',lang:'English',pages:128,tags:['Games'],c:['#4B2E83','#F3E8FF'],art:'dice',at:[[HOME,1,'Study floor, game corner']],event:'games',
+  story:'Sixty games for two to eight people that you can play with one pack of cards or a few dice. Each one is explained on a single page.',why:['Often borrowed by students near you','On the shelf at your branch']},
+ 'film-book':{title:'The Smallest Cinema',author:'Karim Aydin',genre:'Film',lang:'English',pages:156,tags:['Film','Art'],c:['#16181F','#FF7A59'],art:'reel',at:[[HOME,1,'Second floor, film'],['Oisterwijk',0,'On loan']],
+  story:'Portraits of twelve tiny cinemas and the people who keep them open, from a converted garage to a boat with thirty seats.',why:['On the shelf at your branch','Often borrowed near you']},
+ 'draw-book':{title:'Draw What You Remember',author:'Lieke Bos',genre:'Art',lang:'English',pages:120,tags:['Art','Crafts'],c:['#E9E2D0','#1F3A5F'],art:'line',at:[[HOME,1,'First floor, art'],['Oisterwijk',1,'']],
+  story:'Thirty short exercises to draw places and people from memory. You only need a pencil, and it does not matter if you think you cannot draw.',why:['On the shelf at your branch','Often borrowed by students near you']}
+};
+Object.keys(BOOKS).forEach(k=>{const b=BOOKS[k]; b.kind='book'; b.type='BOOK'; ITEMS[k]=b; if(b.memory) ITEMS[b.memory].book=k; if(b.event&&!EVENTS[b.event].book) EVENTS[b.event].book=k;});
+ITEMS['speculaas'].book='soup-book'; ITEMS['apple-pie'].book='soup-book'; ITEMS['market'].book='tilburg-book'; ITEMS['bakery'].book='tilburg-book';
+const ART={
+ loops:'<g fill="none" stroke="currentColor" stroke-width="3">'+[0,1,2,3].map(y=>[0,1,2,3].map(x=>`<circle cx="${20+x*22}" cy="${64+y*15}" r="11"/>`).join('')).join('')+'</g>',
+ tram:'<circle cx="74" cy="66" r="11" fill="currentColor"/><path d="M0 122h100" stroke="currentColor" stroke-width="2"/><rect x="18" y="90" width="64" height="28" rx="6" fill="currentColor"/><g fill="var(--c1)"><rect x="24" y="96" width="11" height="10"/><rect x="39" y="96" width="11" height="10"/><rect x="54" y="96" width="11" height="10"/><rect x="69" y="96" width="8" height="10"/></g>',
+ waves:'<g fill="none" stroke="currentColor" stroke-width="3">'+[0,1,2,3,4].map(y=>`<path d="M-5 ${72+y*13}q14 -10 28 0t28 0t28 0t28 0" opacity="${1-y*.15}"/>`).join('')+'</g>',
+ bowl:'<g transform="translate(0 10) scale(1 .96)"><path d="M18 92h64a32 32 0 0 1-64 0z" fill="currentColor"/><path d="M38 84q-6-8 0-14t0-12M52 84q-6-8 0-14t0-12M66 84q-6-8 0-14t0-12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></g>',
+ houses:'<path d="M8 128V92l12-14 12 14v36zM36 128V80h6v-8h6v-6h8v6h6v8h6v48zM72 128V94l10-12 10 12v34z" fill="currentColor"/><g fill="var(--c1)"><rect x="16" y="98" width="8" height="10"/><rect x="43" y="88" width="7" height="10"/><rect x="55" y="88" width="7" height="10"/><rect x="43" y="106" width="7" height="10"/><rect x="55" y="106" width="7" height="10"/><rect x="78" y="100" width="8" height="10"/></g>',
+ horn:'<g fill="none" stroke="currentColor" stroke-width="5"><circle cx="50" cy="94" r="8"/><circle cx="50" cy="94" r="20"/><circle cx="50" cy="94" r="32"/></g>',
+ dice:'<rect x="22" y="66" width="56" height="56" rx="10" fill="currentColor"/><g fill="var(--c1)"><circle cx="36" cy="80" r="5"/><circle cx="64" cy="80" r="5"/><circle cx="50" cy="94" r="5"/><circle cx="36" cy="108" r="5"/><circle cx="64" cy="108" r="5"/></g>',
+ reel:'<circle cx="50" cy="94" r="31" fill="currentColor"/><g fill="var(--c1)"><circle cx="50" cy="94" r="4"/><circle cx="50" cy="77" r="7"/><circle cx="66" cy="89" r="7"/><circle cx="60" cy="108" r="7"/><circle cx="40" cy="108" r="7"/><circle cx="34" cy="89" r="7"/></g>',
+ line:'<path d="M12 120c10-40 22-50 32-36s-12 34 4 32 14-46 28-44 6 34 16 30" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>'
+};
+const cover=b=>`<span class="bookthumb" aria-hidden="true"><span class="cover" style="--c1:${b.c[0]};--c2:${b.c[1]}"><svg viewBox="0 0 100 150">${ART[b.art]}</svg><b>${esc(b.title)}</b><i>${esc(b.author)}</i></span></span>`;
+const atHome=b=>b.at[0][1]>0;
+const bookLine=b=>atHome(b)?'On the shelf at your branch':(/^On loan/.test(b.at[0][2])?'On loan at your branch':'At another branch');
+const bookCard=(k,over)=>{const b=ITEMS[k]; return `<section class="stack g3"><span class="overline">${over}</span><a class="eventcard" href="#item-${k}">${cover(b)}<span class="stack g1"><b>${esc(b.title)}</b><span class="small muted">${esc(b.author)} · ${esc(b.genre)}</span><span class="small muted">${bookLine(b)}</span></span></a></section>`};
+const EV_ORDER=['crochet','talk','games','bookclub'];
+const SAMPLES=[{id:'street-1970',img:'street-1970',label:'Our street, 1970s',title:'Our street, 1970s'},{id:'speculaas-2',img:'speculaas-2',label:'Recipe card photo',title:'Speculaas with coffee'}];
+const CREDITS={'apple-pie':'Photo: mjmonty, CC BY 2.0','apple-pie-2':'Photo: foqus, CC BY 2.0','pea-soup':'Photo: Takeaway, CC BY-SA 3.0','speculaas':'Photo: DGH22, CC BY-SA 4.0','speculaas-2':'Photo: Turku Gingerbread, CC BY 2.0','bakery':'Photo: Cees de Boer, CC0','christmas':'Photo: OakleyOriginals, CC BY 2.0','canteen':'Photo: WrS.tm.pl, CC0','street-1930':'Photo: unknown, public domain','market':'Photo: Anefo, CC0','street-1970':'Photo: Anefo, CC0','cassette':'Photo: jarekwally, public domain','crochet-2':'Photo: emmajanehw, CC BY 2.0','boardgames':'Photo: wwarby, CC BY 2.0','library':'Photo: The City of Toronto, CC BY 2.0'};
+const src=k=>'img/'+k+'.jpg';
+
+/* ---------- State ---------- */
+const KEY='mylibrary-proto-v1';
+const fresh=()=>({onboarded:false,interests:DEFAULT_INTERESTS.slice(),saved:[],reserved:[],going:[],hidden:[],mine:[],seen:[],prefs:{size:100,simple:false,hc:false,ul:false,rm:false}});
+let S=fresh();
+try{const raw=localStorage.getItem(KEY);if(raw){S=Object.assign(fresh(),JSON.parse(raw));}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const blobs={}; // uploaded files this session
+let draft=null; // share flow
+let playing=null;
+let flash='';
+
+/* ---------- Helpers ---------- */
+const all=()=>{const o=Object.assign({},ITEMS);S.mine.forEach(m=>{o[m.id]=m});return o};
+const imgOf=it=>it.upload?(blobs[it.id]||''):src(it.img);
+const isReserved=id=>S.reserved.includes(id);
+const isSaved=id=>S.saved.includes(id);
+const saveCount=it=>(it.saves||0)+(isSaved(it.id)?1:0);
+function reasonFor(it,pref){
+  const pick=pref||(it.tags||[]).find(t=>S.interests.includes(t));
+  if(pick) return 'Because you picked '+pick;
+  return (it.why||[]).find(w=>!w.startsWith('Because you picked'))||'Popular at your library';
+}
+function card(id,it,opts){
+  opts=opts||{};
+  const isEv=opts.event;
+  if(route==='feed'&&S.hidden.includes((isEv?'ev:':'')+id)) return '';
+  const href=isEv?'#event-'+id:'#item-'+id;
+  const label=isEv?'EVENT':(it.type+(it.kind==='book'?' · '+it.genre:(it.era?' · '+it.era:'')));
+  const meta=isEv?`${it.date.split(' ')[0]} · ${it.time.split(' ')[0]}`:(it.kind==='book'?it.author+' · '+(isReserved(id)?'reserved for you':bookLine(it).toLowerCase()):(it.by?'Shared by '+it.by:''));
+  const reason=opts.pref?'Because you picked '+opts.pref:(isEv?it.why.find(w=>!w.startsWith('Because you picked')||S.interests.some(x=>w.endsWith(x)))||'Happening at your library':reasonFor(it));
+  const im=it.kind==='book'?'':(isEv?src(it.img):imgOf(it));
+  return `<article class="card">
+   <a class="card-link" href="${href}">
+ ${it.kind==='book'?cover(it):im?`<img class="thumb" src="${esc(im)}" alt="" loading="lazy">`:`<div class="thumb"></div>`}
+     <span class="overline">${esc(label)}</span>
+     <span class="card-title">${esc(it.title)}</span>
+     ${meta?`<span class="card-meta">${esc(meta)}</span>`:''}
+   </a>
+   ${opts.noReason?'':`<button class="reason" data-why="${isEv?'ev:':''}${esc(id)}" aria-label="Why am I seeing this? ${esc(reason)}">${ic('info')}<span>${esc(reason)}</span></button>`}
+  </article>`;
+}
+function toast(t,icon){
+  const L=document.getElementById('layer');
+  const old=document.querySelector('.toast'); if(old) old.remove();
+  const d=document.createElement('div'); d.className='toast'; d.setAttribute('role','status');
+  d.innerHTML=(icon?ic(icon):'')+'<span>'+esc(t)+'</span>'; document.body.appendChild(d);
+  document.getElementById('live').textContent=t;
+  setTimeout(()=>d.remove(),3200);
+}
+function msg(kind,title,text){
+  const k={info:['m-info','info'],ok:['m-ok','ok'],warn:['m-warn','warn'],err:['m-err','err']}[kind];
+  return `<div class="msg ${k[0]}" role="${kind==='err'?'alert':'status'}">${ic(k[1])}<div><b>${esc(title)}</b> ${esc(text)}</div></div>`;
+}
+
+/* ---------- Why sheet ---------- */
+let lastFocus=null;
+function openWhy(key){
+  const isEv=key.startsWith('ev:'); const id=isEv?key.slice(3):key;
+  const it=isEv?EVENTS[id]:all()[id]; if(!it) return;
+  let reasons=(it.why||[]).filter(w=>!w.startsWith('Because you picked')||S.interests.some(x=>w.endsWith(x)));
+  const pick=(it.tags||[]).find(t=>S.interests.includes(t));
+  if(pick && !reasons.some(r=>r.startsWith('Because you picked'))) reasons.unshift('Because you picked '+pick);
+  if(!reasons.length) reasons=['Popular at your library right now'];
+  const icons=['heart','pin','users','spark'];
+  lastFocus=document.activeElement;
+  document.getElementById('layer').innerHTML=`<div class="scrim" data-close="1"><div class="sheet stack g5" role="dialog" aria-modal="true" aria-labelledby="whyt">
+    <div class="between"><h2 id="whyt" class="h4">Why am I seeing this?</h2><button class="iconbtn" data-close="1" aria-label="Close">${ic('x')}</button></div>
+    <p class="muted">You see <b style="color:var(--fg)">${esc(it.title)}</b> because:</p>
+    <ul class="why">${reasons.map((r,i)=>`<li><span class="wi">${ic(icons[i%icons.length])}</span><span>${esc(r)}</span></li>`).join('')}</ul>
+    ${msg('info','Not an ad.','The library suggests this from your interests and from what people near you share. We do not sell your data, and you can switch personal suggestions off.')}
+    <div class="stack g2">
+      <a class="btn btn-secondary btn-block" href="#welcome" data-close="1">Change my interests</a>
+      <button class="btn btn-ghost btn-block" data-fewer="${esc(key)}">Show fewer like this</button>
+    </div></div></div>`;
+  const b=document.querySelector('.sheet .iconbtn'); if(b) b.focus();
+}
+function closeLayer(){document.getElementById('layer').innerHTML=''; if(lastFocus&&lastFocus.focus) lastFocus.focus();}
+
+/* ---------- Views ---------- */
+function vWelcome(){
+  const n=S.interests.length;
+  return `<section class="welcome" aria-labelledby="wt">
+   <div class="stack g5">
+    <div class="stack g3">
+      <h1 id="wt" class="h1">Welcome to your library</h1>
+      <p class="muted" style="font-size:1.0625rem">Pick up to 3 things you're into. We use them to fill your feed with books, activities and memories from your area. You can change this or turn it off at any time.</p>
+    </div>
+    ${S.onboarded?'':msg('info','We picked 3 to start with.','These are popular in your area. Tap one to remove it, then pick your own.')}
+    <div class="stack g3">
+      <div class="between"><span class="label" id="intl">Your interests</span><span class="counter" id="cnt" aria-live="polite">${n} of 3 picked</span></div>
+      <div class="chips" role="group" aria-labelledby="intl">${INTERESTS.map(t=>`<button class="chip" aria-pressed="${S.interests.includes(t)}" data-interest="${esc(t)}">${S.interests.includes(t)?ic('check'):''}${esc(t)}</button>`).join('')}</div>
+      <div id="limit"></div>
+    </div>
+   </div>
+   <div class="stack g2">
+     <button class="btn btn-primary btn-lg btn-block" data-go="continue" ${n?'':'disabled'}>Continue</button>
+     <button class="btn btn-ghost btn-block" data-go="skip">Skip for now</button>
+     <p class="note" style="text-align:center">Skip shows a mix of what's popular in your library.</p>
+   </div>
+  </section>`;
+}
+const listing=a=>a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+function vFeed(){
+  const A=all(); const picked=S.interests;
+  const usedBooks=new Set();
+  /* Every interest row mixes one event, one book and memories. Extra books only fill up empty places. */
+  const forTag=(tag)=>{
+    const shown=id=>!S.hidden.includes(id);
+    const ev=EV_ORDER.filter(k=>EVENTS[k].tags.includes(tag)&&shown('ev:'+k)).slice(0,1).map(k=>card(k,EVENTS[k],{event:true,pref:tag}));
+    const bk=Object.keys(BOOKS).filter(id=>BOOKS[id].tags.includes(tag)&&!usedBooks.has(id)&&shown(id));
+    const mem=Object.keys(ITEMS).filter(id=>ITEMS[id].kind==='memory'&&ITEMS[id].tags.includes(tag)&&shown(id));
+    const ids=bk.slice(0,1).concat(mem,bk.slice(1)).slice(0,4-ev.length);
+    ids.forEach(id=>{if(BOOKS[id])usedBooks.add(id)});
+    return ev.concat(ids.map(id=>card(id,ITEMS[id],{pref:tag})));
+  };
+  const raw=picked.map(t=>[t,forTag(t).filter(Boolean)]);
+  const rows=raw.filter(x=>x[1].length>=3||!x[1].length);
+  const small=raw.filter(x=>x[1].length&&x[1].length<3);
+  const extra=small.length?`<section class="stack g4" aria-labelledby="ix"><h2 id="ix" class="h4">Because you picked ${esc(listing(small.map(x=>x[0].toLowerCase())))}</h2><div class="row">${small.flatMap(x=>x[1]).slice(0,4).join('')}</div></section>`:'';
+  const none=rows.filter(x=>!x[1].length).map(x=>x[0].toLowerCase());
+  const popular=['speculaas','bakery','pea-soup','fanfare'].map(id=>card(id,A[id]));
+  const interestHtml=rows.filter(x=>x[1].length).map((x,i)=>`<section class="stack g4" aria-labelledby="i${i}"><h2 id="i${i}" class="h4">Because you picked ${esc(x[0].toLowerCase())}</h2><div class="row">${x[1].join('')}</div></section>`).join('')+extra
+    +(none.length?`<p class="small muted">Nothing new for ${esc(listing(none))} this week. We'll add it as soon as there is.</p>`:'')
+    ||`<section class="stack g4" aria-labelledby="i0"><h2 id="i0" class="h4">Popular at your library</h2><div class="row">${popular.join('')}</div></section>`;
+  const readIds=['night-tram','soup-book','film-book','low-water','tilburg-book','games-book','draw-book','brass-book','crochet-book'].filter(id=>!usedBooks.has(id)&&!S.hidden.includes(id)).slice(0,4);
+  const nearIds=S.mine.filter(m=>m.public).map(m=>m.id).concat(['apple-pie','bakery','fanfare','street-1930']).slice(0,4);
+  return `<div class="stack g7">
+   <div class="between">
+     <div class="stack g1"><h1 class="h1">Hi Lotte</h1><p class="muted">Things to read, do and remember at your library this week.</p></div>
+     <button class="btn btn-secondary" data-surprise="1">${ic('spark')}Surprise me</button>
+   </div>
+   ${interestHtml}
+   ${readIds.length?`<section class="stack g4" aria-labelledby="s1"><div class="stack g1"><h2 id="s1" class="h4">Something to read</h2><p class="small muted">A few books we think are worth a look. You'll see straight away if your branch has them.</p></div><div class="row">${readIds.map(id=>card(id,A[id])).join('')}</div></section>`:''}
+   <section class="stack g4" aria-labelledby="s2"><div class="between"><h2 id="s2" class="h4">From the archive near you</h2><a class="iconbtn" href="#archive">See the archive</a></div><div class="row">${nearIds.map(id=>card(id,A[id])).join('')}</div></section>
+   <section class="stack g4" aria-labelledby="s3"><h2 id="s3" class="h4">Happening this week</h2><div class="row">${EV_ORDER.map(k=>card(k,EVENTS[k],{event:true})).join('')}</div></section>
+   <section class="stack g4" aria-labelledby="s4"><div class="stack g1"><h2 id="s4" class="h4">Popular near you</h2><p class="small muted">A few things outside your interests, so your feed doesn't only show what you already know.</p></div><div class="row">${['canteen','christmas','market','pea-soup'].map(id=>card(id,A[id])).join('')}</div></section>
+   ${foot()}
+  </div>`;
+}
+const THEMES=['Food & recipes','Music','Streets & buildings','School days','Celebrations'];
+const PLACES=['Tilburg','Oisterwijk','Amsterdam'];
+const ERAS=['Before 1950','1950s','1960s','1970s','1980s','1990s'];
+let arch={tab:'Theme',val:'Food & recipes'};
+function vArchive(){
+  const A=all(); const opts={Theme:THEMES,Place:PLACES,Era:ERAS}[arch.tab];
+  if(!opts.includes(arch.val)) arch.val=opts[0];
+  const f={Theme:'theme',Place:'place',Era:'era'}[arch.tab];
+  const ids=Object.keys(A).filter(id=>A[id].kind==='memory'&&(A[id].public!==false)&&A[id][f]===arch.val);
+  return `<div class="stack g6">
+   <div class="stack g2"><h1 class="h1">Community archive</h1><p class="muted">Memories shared by people from your area. Browse, no search needed.</p></div>
+   <div class="stack g4">
+     <div class="seg" role="tablist" aria-label="Browse by">${['Theme','Place','Era'].map(t=>`<button role="tab" aria-selected="${arch.tab===t}" data-tab="${t}">${t}</button>`).join('')}</div>
+     <div class="chips" role="group" aria-label="${arch.tab}">${opts.map(o=>`<button class="chip" aria-pressed="${arch.val===o}" data-filter="${esc(o)}">${arch.val===o?ic('check'):''}${esc(o)}</button>`).join('')}</div>
+   </div>
+   <p class="small muted" aria-live="polite">${ids.length} ${ids.length===1?'memory':'memories'} in ${esc(arch.val)}</p>
+   ${ids.length?`<div class="grid">${ids.map(id=>card(id,A[id])).join('')}</div>`:`<div class="empty">Nothing in ${esc(arch.val)} yet. <a href="#share">Share the first memory</a></div>`}
+   ${foot()}
+  </div>`;
+}
+function borrow(id,b){
+  const home=atHome(b), got=isReserved(id), loan=/^On loan/.test(b.at[0][2]);
+  const other=b.at.slice(1).find(x=>x[1]>0);
+  const status=got?(home?msg('ok','Reserved for you.','Pick it up at the desk of the '+HOME+' within 7 days. Bring your library card.'):msg('ok','Reserved for you.','We bring it to the '+HOME+', usually in 3 days. You get a message when it is there.'))
+    :home?msg('ok','On the shelf at your branch.','You can pick it up today.')
+    :msg('warn',loan?'On loan at your branch.':'Not at your branch.',other?other[0]+' has a copy. Reserve it and we bring it to your branch, usually in 3 days.':'Reserve it and you are next in line.');
+  return `<section class="panel stack g4" aria-labelledby="bt"><h2 id="bt" class="label">Where is it?</h2>${status}
+   <ul class="branches">${b.at.map((x,i)=>`<li><span><b style="font-weight:600">${esc(x[0])}</b>${i===0?'<br><span class="small muted">Your branch</span>':''}</span><span>${x[1]?x[1]+(x[1]===1?' copy':' copies')+' on the shelf':''}${x[1]&&x[2]?'<br>':''}${esc(x[2])}</span></li>`).join('')}</ul>
+   ${got?`<button class="btn btn-secondary btn-block" data-reserve="${esc(id)}">Cancel reservation</button>`:`<button class="btn btn-primary btn-block" data-reserve="${esc(id)}">${ic('bookmark')}${home?'Keep it for me':'Reserve for my branch'}</button>`}
+  </section>`;
+}
+function vItem(id){
+  const A=all(); const it=A[id]; if(!it) return vMissing();
+  if(!S.seen.includes(id)){S.seen.push(id);save();}
+  const isRecipe=!!it.recipe; const isBook=it.kind==='book';
+  const more=Object.keys(A).filter(k=>k!==id&&A[k].kind==='memory'&&A[k].place&&A[k].place===it.place&&A[k].public!==false).slice(0,4);
+  const ev=it.event?EVENTS[it.event]:null;
+  return `<div class="stack g6">
+   <button type="button" class="iconbtn" style="align-self:flex-start;min-height:2.75rem" data-back="1">${ic('back')}Back</button>
+   <div class="detail">
+    <div class="hero">${isBook?cover(it)+'<p class="note credit">Example book, made up for this prototype.</p>':imgOf(it)?`<img src="${esc(imgOf(it))}" alt="${esc(it.title)}">`:''}${it.upload||isBook?'':`<p class="note credit">${esc(CREDITS[it.img]||'')}. Example content for this prototype.</p>`}</div>
+    <div class="stack g5">
+      <div class="stack g2">
+        <span class="overline">${isBook?'BOOK · '+esc(it.genre):(it.kind==='memory'?'MEMORY · ':'')+esc(it.type)+(it.era?' · '+esc(it.era):'')}</span>
+        <h1 class="h1">${esc(it.title)}</h1>
+        ${isBook?`<p class="muted">${esc(it.author)} · ${esc(it.lang)} · ${it.pages} pages</p>`:''}
+        ${it.by?`<p class="muted">Shared by ${esc(it.by)}${it.place?' · '+esc(it.place):''}</p>`:''}
+      </div>
+      <button class="btn btn-secondary btn-block" data-why="${esc(id)}">${ic('info')}Why am I seeing this?</button>
+      ${isBook?`<p>${esc(it.story)}</p>${borrow(id,it)}`:`<p class="quote">${esc(it.story||'')}</p>`}
+      ${it.audio?`<div class="audio"><button class="play" data-play="${esc(id)}" aria-label="${playing===id?'Pause':'Play'} the recording">${ic(playing===id?'pause':'playic')}</button><div class="stack g1" style="flex:1;min-width:0"><span class="small" style="font-weight:600">Carnival parade recording</span><div class="bar"><i id="pbar"></i></div></div><span class="caption">${esc(it.audio)}</span></div>`:''}
+      ${isBook?'':`<div class="between">
+        <button class="btn ${isSaved(id)?'on':'btn-primary'}" data-save="${esc(id)}" aria-pressed="${isSaved(id)}">${ic(isSaved(id)?'check':'bookmark')}${isSaved(id)?'Saved':'Save'}</button>
+        <span class="small muted">${ic('heart','') .replace('<svg','<svg style="width:1rem;height:1rem;vertical-align:-3px"')} Saved by ${saveCount(it)} ${saveCount(it)===1?'person':'people'}</span>
+      </div>`}
+      ${isRecipe?`<section class="stack g5" aria-labelledby="rt">
+        <div class="panel-soft stack g3"><h2 id="rt" class="h4">The recipe</h2><div class="facts"><span>${ic('users')}${esc(it.recipe.serves)}</span><span>${ic('clock')}${esc(it.recipe.time)}</span></div></div>
+        <div class="stack g3"><h3 class="label">Ingredients</h3><ul class="ing">${it.recipe.ing.map((x,i)=>`<li><label><input type="checkbox" id="ing-${esc(id)}-${i}"><span>${esc(x)}</span></label></li>`).join('')}</ul></div>
+        <div class="stack g3"><h3 class="label">Method</h3><ol class="steps">${it.recipe.steps.map(s=>`<li><span>${esc(s)}</span></li>`).join('')}</ol></div>
+      </section>`:''}
+      ${it.userRecipe?`<section class="stack g3"><h2 class="h4">The recipe</h2><p style="white-space:pre-line">${esc(it.userRecipe)}</p></section>`:''}
+      ${ev?`<section class="stack g3"><span class="overline">Happening at your library</span><a class="eventcard" href="#event-${esc(it.event)}"><img src="${src(ev.img)}" alt=""><span class="stack g1"><b>${esc(ev.title)}</b><span class="small muted">${esc(ev.date)} · ${esc(ev.time.split(' ')[0])} · Free</span></span></a></section>`:''}
+      ${it.book?bookCard(it.book,'A book that goes with this'):''}
+      ${it.memory?`<section class="stack g3"><span class="overline">From the community archive</span><a class="eventcard" href="#item-${esc(it.memory)}"><img src="${src(A[it.memory].img)}" alt=""><span class="stack g1"><b>${esc(A[it.memory].title)}</b><span class="small muted">Shared by ${esc(A[it.memory].by)}</span></span></a></section>`:''}
+    </div>
+   </div>
+   ${more.length?`<section class="stack g4"><h2 class="h4">More memories from ${esc(it.place)}</h2><div class="row">${more.map(k=>card(k,A[k])).join('')}</div></section>`:''}
+   ${foot()}
+  </div>`;
+}
+function vEvent(id){
+  const ev=EVENTS[id]; if(!ev) return vMissing();
+  const going=S.going.includes(id);
+  return `<div class="stack g6">
+   <button type="button" class="iconbtn" style="align-self:flex-start;min-height:2.75rem" data-back="1">${ic('back')}Back</button>
+   <div class="detail">
+    <div class="hero"><img src="${src(ev.img)}" alt=""><p class="note credit">${esc(CREDITS[ev.img]||'')}. Example content for this prototype.</p></div>
+    <div class="stack g5">
+      <div class="stack g2"><span class="overline">EVENT · AT YOUR LIBRARY</span><h1 class="h1">${esc(ev.title)}</h1><div><span class="badge b-free">Free</span></div></div>
+      <div class="panel stack g3">
+        <div class="facts" style="flex-direction:column;gap:.625rem"><span>${ic('cal')}${esc(ev.date)}</span><span>${ic('clock')}${esc(ev.time)}</span><span>${ic('door')}${esc(ev.room)}</span><span>${ic('users')}${esc(ev.spots)}</span></div>
+      </div>
+      <p>${esc(ev.text)}</p>
+      ${ev.book?bookCard(ev.book,'A book that goes with this'):''}
+      ${going?msg('ok','You\'re going.','It is in your profile, and we\'ll remind you the day before.'):''}
+      <div class="stack g2">
+        <button class="btn btn-lg btn-block ${going?'on':'btn-primary'}" data-going="${esc(id)}" aria-pressed="${going}">${ic(going?'check':'cal')}${going?'You\'re going':'I\'m going'}</button>
+        <button class="btn btn-ghost btn-block" data-why="ev:${esc(id)}">${ic('info')}Why am I seeing this?</button>
+      </div>
+    </div>
+   </div>
+   ${foot()}
+  </div>`;
+}
+const TYPES=[{k:'PHOTO',t:'Photo',d:'Take one or pick from your computer',i:'photo'},{k:'RECIPE',t:'Recipe',d:'A family recipe or a photo of the card',i:'recipe'},{k:'SONG',t:'Song',d:'A recording or a song that means something',i:'song'},{k:'STORY',t:'Story',d:'Something you remember, in your own words',i:'story'}];
+function vShare(){
+  if(!draft) draft={type:'PHOTO',img:null,upload:false,title:'',place:'',era:'',story:'',recipe:'',public:true,tried:false};
+  const hasImg=!!draft.img;
+  return `<div class="stack g6 narrow">
+   <div class="stack g3"><div class="progress" aria-hidden="true"><i class="on"></i><i></i></div><span class="caption">Step 1 of 2</span><h1 class="h1">Share a memory</h1><p class="muted">Add something from your area to the community archive. Other people can find it, save it and add to it.</p></div>
+   <section class="stack g3" aria-labelledby="wq"><h2 id="wq" class="label">What do you want to share?</h2>
+     <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">${TYPES.map(t=>`<button class="pickcard" aria-pressed="${draft.type===t.k}" data-type="${t.k}"><span class="ico">${ic(t.i)}</span><span class="tick">${ic('ok')}</span><span class="t">${t.t}</span><span class="d">${t.d}</span></button>`).join('')}</div>
+   </section>
+   <section class="stack g3" aria-labelledby="pq"><h2 id="pq" class="label">${draft.type==='STORY'?'Add a picture (optional)':'Add a picture'}</h2>
+     ${hasImg?`<div class="stack g3"><img class="thumb" style="max-width:24rem" src="${esc(draft.img)}" alt="Your picture">${msg('ok','Photo added.','You can change it or go to the next step.')}<button class="btn btn-secondary" data-clearimg="1" style="align-self:flex-start">Choose another picture</button></div>`:
+     `<label class="drop" for="file">${ic('upload')}<span style="font-weight:600">Take a photo or pick one from your device</span><span class="small muted">JPG or PNG, up to 20 MB</span></label>
+      <input type="file" id="file" accept="image/*" class="sr">
+      <div class="stack g2"><span class="small muted">No photo on this device? Use an example for this test:</span>
+      <div class="samples">${SAMPLES.map(s=>`<button class="sample" data-sample="${s.id}"><img src="${src(s.img)}" alt=""><span>${esc(s.label)}</span></button>`).join('')}</div></div>`}
+     <div id="uperr"></div>
+     ${msg('info','Tip.','Rather do this at the library? Ask at the desk, and we\'ll scan your photo or recipe card for you.')}
+   </section>
+   <button class="btn btn-primary btn-lg btn-block" data-next="1" ${hasImg||draft.type==='STORY'?'':'disabled'}>Next: add details</button>
+   ${hasImg||draft.type==='STORY'?'':'<p class="note" style="margin-top:-1.5rem">Add a picture to go on.</p>'}
+  </div>`;
+}
+function vDetails(){
+  if(!draft||(!draft.img&&draft.type!=='STORY')){location.hash='share';return '';}
+  const e=draft.tried?validate():{};
+  return `<form class="stack g5 narrow" id="detailsform" novalidate>
+   <div class="stack g3"><div class="progress" aria-hidden="true"><i class="on"></i><i class="on"></i></div><span class="caption">Step 2 of 2</span>
+     <a class="iconbtn" href="#share">${ic('back')}Back to step 1</a><h1 class="h1">Add details</h1><p class="muted">Help people find your ${draft.type.toLowerCase()}. Only the title and place are needed.</p></div>
+   ${draft.img?`<img class="thumb" style="max-width:20rem" src="${esc(draft.img)}" alt="Your picture">`:''}
+   <div class="field"><label for="f-title">Title</label><input class="input ${e.title?'bad':''}" id="f-title" name="title" value="${esc(draft.title)}" placeholder="e.g. Our street on King's Day" aria-describedby="h-title">
+     ${e.title?`<span class="err" id="h-title">${ic('err')}Give it a short title</span>`:`<span class="help" id="h-title">A few words, like you'd write on the back of a photo</span>`}</div>
+   <div class="field"><label for="f-place">Where was this?</label><input class="input ${e.place?'bad':''}" id="f-place" name="place" value="${esc(draft.place)}" placeholder="e.g. Oisterwijk, the market square" aria-describedby="h-place">
+     ${e.place?`<span class="err" id="h-place">${ic('err')}Add a place so others can find it</span>`:`<span class="help" id="h-place">Helps neighbours find your memory</span>`}</div>
+   <div class="field"><span class="label" id="eral">When was this? (optional)</span><div class="chips" role="group" aria-labelledby="eral">${['1950s','1960s','1970s','1980s','1990s','Later'].map(x=>`<button type="button" class="chip" aria-pressed="${draft.era===x}" data-era="${x}">${draft.era===x?ic('check'):''}${x}</button>`).join('')}</div></div>
+   ${!draft.era&&draft.tried?msg('warn','Almost there.','Add a year so people can find your memory by era. You can also share it without one.'):''}
+   <div class="field"><label for="f-story">Tell the story (optional)</label><textarea class="textarea" id="f-story" name="story" maxlength="1000" placeholder="What do you remember?">${esc(draft.story)}</textarea><span class="help"><span id="cc">${draft.story.length}</span> / 1000 characters</span></div>
+   ${draft.type==='RECIPE'?`<div class="field"><label for="f-recipe">Write down the recipe (optional)</label><textarea class="textarea" id="f-recipe" name="recipe" placeholder="Ingredients and steps">${esc(draft.recipe)}</textarea></div>`:''}
+   <div class="field"><span class="label">Shared by</span><input class="input" id="f-by" value="Lotte (from your profile)" disabled style="background:var(--surface-2)"><span class="help">Change this on your profile</span></div>
+   <div class="panel"><div class="toggle"><div class="stack g1"><span class="label" id="publ">Share with everyone</span><span class="help">Off = keep it private on your profile</span></div><div class="switch-wrap"><button type="button" class="switch" role="switch" aria-checked="${draft.public}" aria-labelledby="publ" data-public="1"></button><span>${draft.public?'On':'Off'}</span></div></div></div>
+   <div id="formerr"></div>
+   <button class="btn btn-primary btn-lg btn-block" type="submit">${draft.public?'Share memory':'Save to my profile'}</button>
+  </form>`;
+}
+function validate(){const e={};if(!draft.title.trim())e.title=1;if(!draft.place.trim())e.place=1;return e;}
+function vProfile(){
+  const A=all();
+  const mine=S.mine.slice().reverse();
+  const savedIds=S.saved.filter(id=>A[id]);
+  const recEvent=S.mine.length?'meetup':null;
+  return `<div class="stack g7">
+   <div class="between"><div style="display:flex;gap:1rem;align-items:center"><span class="avatar" style="width:3.5rem;height:3.5rem;font-size:1.25rem" aria-hidden="true">L</span><div class="stack g1"><h1 class="h1">Lotte</h1><p class="muted small">21 · Member of your library</p></div></div><a class="btn btn-secondary" href="#prefs">${ic('gear')}Accessibility</a></div>
+   ${flash||''}
+   <section class="stack g4" aria-labelledby="yc"><h2 id="yc" class="h4">Your contributions</h2>
+    ${mine.length?`<div class="panel">${mine.map(m=>`<div class="contrib">${imgOf(m)?`<img src="${esc(imgOf(m))}" alt="">`:'<div class="thumb" style="aspect-ratio:4/3"></div>'}<div class="stack g2" style="min-width:0">
+       <div style="display:flex;gap:.5rem;flex-wrap:wrap">${m.public?'<span class="badge b-new">New this week</span><span class="badge b-ok">'+ic('check').replace('<svg','<svg style="width:.8rem;height:.8rem"')+'Shared</span>':'<span class="badge b-priv">Private</span>'}</div>
+       <a href="#item-${esc(m.id)}" style="font-weight:600;color:var(--fg)">${esc(m.title)}</a>
+       <span class="small muted">${esc(m.type)} · ${esc(m.place)}${m.era?' · '+esc(m.era):''}</span>
+       ${m.public?(m.saves?`<span class="small" style="font-weight:600;color:var(--ok-fg)">${ic('heart').replace('<svg','<svg style="width:1rem;height:1rem;vertical-align:-3px"')} Your ${esc(m.type.toLowerCase())} was saved ${m.saves} times</span>`:`<span class="small muted">In the archive and in other people's feeds. We'll tell you when someone saves it.</span>`):'<span class="small muted">Only you can see this.</span>'}
+     </div></div>`).join('')}</div>`:`<div class="empty stack g3" style="align-items:center"><span>You haven't shared anything yet. Old photos, recipes and songs from your area all belong here.</span><a class="btn btn-primary" href="#share">Share a memory</a></div>`}
+   </section>
+   ${recEvent?`<section class="stack g3" aria-labelledby="rec"><h2 id="rec" class="h4">Because you shared a memory</h2><a class="eventcard" href="#event-meetup"><img src="${src(EVENTS.meetup.img)}" alt=""><span class="stack g1"><span class="overline">Event recommendation</span><b>${esc(EVENTS.meetup.title)}</b><span class="small muted">${esc(EVENTS.meetup.date)} · Free · grew from shared memories</span></span></a></section>`:''}
+   <section class="stack g4" aria-labelledby="sv"><h2 id="sv" class="h4">Saved</h2>${savedIds.length?`<div class="row">${savedIds.map(id=>card(id,A[id],{noReason:true})).join('')}</div>`:'<p class="muted small">Things you save show up here.</p>'}</section>
+   <section class="stack g4" aria-labelledby="rb"><h2 id="rb" class="h4">Reserved books</h2>${S.reserved.length?`<div class="row">${S.reserved.filter(id=>A[id]).map(id=>card(id,A[id],{noReason:true})).join('')}</div>`:'<p class="muted small">Books you reserve show up here.</p>'}</section>
+   <section class="stack g4" aria-labelledby="gg"><h2 id="gg" class="h4">You're going</h2>${S.going.length?`<div class="row">${S.going.map(k=>card(k,EVENTS[k],{event:true,noReason:true})).join('')}</div>`:'<p class="muted small">Events you go to show up here.</p>'}</section>
+   <section class="stack g3" aria-labelledby="ii"><div class="between"><h2 id="ii" class="h4">Your interests</h2><a class="iconbtn" href="#welcome">Change</a></div><div class="chips">${S.interests.length?S.interests.map(t=>`<span class="chip" aria-pressed="true" style="cursor:default">${esc(t)}</span>`).join(''):'<span class="muted small">None picked. Your feed shows what is popular.</span>'}</div></section>
+   ${foot()}
+  </div>`;
+}
+function vPrefs(){
+  const p=S.prefs; const sw=(k,l,h)=>`<div class="setting"><div class="stack g1"><span class="label" id="l-${k}">${l}</span><span class="help">${h}</span></div><div class="switch-wrap"><button class="switch" role="switch" aria-checked="${!!p[k]}" aria-labelledby="l-${k}" data-pref="${k}"></button><span>${p[k]?'On':'Off'}</span></div></div>`;
+  return `<div class="stack g6 narrow">
+   <a class="iconbtn" href="#profile">${ic('back')}Back to profile</a>
+   <div class="stack g2"><h1 class="h1">Accessibility</h1><p class="muted">Reading modes for this device. They combine with each other.</p></div>
+   <div class="panel">
+     <div class="setting"><div class="stack g1"><span class="label" id="l-size">Text size</span><span class="help">Makes all text and controls bigger</span></div><div class="seg" role="radiogroup" aria-labelledby="l-size">${[100,125,150].map(s=>`<button role="radio" aria-selected="${p.size===s}" aria-checked="${p.size===s}" data-size="${s}">${s}%</button>`).join('')}</div></div>
+     ${sw('simple','Simple mode','Bigger buttons and text, one thing at a time')}
+     ${sw('hc','High contrast','Stronger text and borders')}
+     ${sw('ul','Underline all links',"Links don't rely on colour")}
+     ${sw('rm','Reduce motion','Turns off animations')}
+   </div>
+   <div class="panel-soft stack g3"><h2 class="label">For test sessions</h2><p class="small muted">Restart clears interests, saves, reservations and shared memories on this device, and opens the welcome screen.</p><button class="btn btn-secondary" data-reset="1" style="align-self:flex-start">Restart the prototype</button></div>
+  </div>`;
+}
+function vMissing(){return `<div class="stack g4 narrow"><h1 class="h1">This page doesn't exist</h1><p class="muted">It may have been removed. Go back to your feed to keep exploring.</p><a class="btn btn-primary" href="#feed" style="align-self:flex-start">Go to your feed</a></div>`}
+function foot(){return `<footer class="between"><span class="note">Prototype for user testing. Stories, names and books are examples; photos are openly licensed.</span><a class="note" href="#prefs">Accessibility and restart</a></footer>`}
+
+/* ---------- Router ---------- */
+let route='',prevRoutes=[],lastY=0; const scrolls={};
+document.addEventListener('click',()=>{lastY=window.scrollY},true);
+function applyPrefs(){
+  const h=document.documentElement; const p=S.prefs;
+  h.classList.toggle('t125',p.size===125||(p.simple&&p.size===100)); h.classList.toggle('t150',p.size===150);
+  h.classList.toggle('simple',!!p.simple); h.classList.toggle('hc',!!p.hc); h.classList.toggle('ul',!!p.ul); h.classList.toggle('rm',!!p.rm);
+}
+function render(keepScroll){
+  let h=(location.hash||'').slice(1);
+  if(!S.onboarded&&h!=='welcome'&&h!=='prefs') h='welcome';
+  if(!h) h='feed';
+  const changed=h!==route; let backTo=0;
+  if(changed&&route){ scrolls[route]=lastY; if(prevRoutes[prevRoutes.length-1]===h){prevRoutes.pop(); backTo=scrolls[h]||0;} else prevRoutes.push(route); } if(changed&&route==='profile') flash=''; route=h;
+  const nav=h.startsWith('item-')||h.startsWith('event-')?'':(h==='share-details'?'share':(h==='prefs'?'profile':h));
+  document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===nav)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  document.body.classList.toggle('nonav',h==='welcome');
+  let html='';
+  if(h==='welcome') html=vWelcome();
+  else if(h==='feed') html=vFeed();
+  else if(h==='archive') html=vArchive();
+  else if(h==='share') html=vShare();
+  else if(h==='share-details') html=vDetails();
+  else if(h==='profile') html=vProfile();
+  else if(h==='prefs') html=vPrefs();
+  else if(h.startsWith('item-')) html=vItem(h.slice(5));
+  else if(h.startsWith('event-')) html=vEvent(h.slice(6));
+  else html=vMissing();
+  document.getElementById('view').innerHTML=html;
+  const titles={welcome:'Welcome',feed:'Feed',archive:'Archive',share:'Share a memory','share-details':'Add details',profile:'Profile',prefs:'Accessibility'};
+  document.title=(titles[h]||'My Library')+' · My Library prototype';
+  if(changed&&!keepScroll){const m=document.getElementById('main'); if(m) m.focus({preventScroll:true}); window.scrollTo(0,backTo); lastY=backTo;}
+  bindView(h);
+}
+function go(h){ if(location.hash.slice(1)===h) render(); else location.hash=h; }
+window.addEventListener('hashchange',()=>{closeLayerSilent();render()});
+function closeLayerSilent(){document.getElementById('layer').innerHTML='';}
+
+/* ---------- Interactions ---------- */
+function bindView(h){
+  if(h==='share'){
+    const f=document.getElementById('file');
+    if(f) f.addEventListener('change',()=>{
+      const file=f.files&&f.files[0]; const box=document.getElementById('uperr'); if(!file) return;
+      if(file.size>20*1024*1024){box.innerHTML=msg('err','Upload failed.','This photo is larger than 20 MB. Try a smaller one.');return;}
+      if(!/^image\//.test(file.type)){box.innerHTML=msg('err','Upload failed.','This file is not a photo. Pick a JPG or PNG.');return;}
+      const r=new FileReader(); r.onload=()=>{draft.img=r.result;draft.upload=true;render(true)}; r.readAsDataURL(file);
+    });
+  }
+  if(h==='share-details'){
+    const form=document.getElementById('detailsform');
+    ['title','place','story','recipe'].forEach(k=>{const el=document.getElementById('f-'+k); if(el) el.addEventListener('input',()=>{draft[k]=el.value; if(k==='story'){document.getElementById('cc').textContent=el.value.length;} if(draft.tried&&(k==='title'||k==='place')){el.classList.toggle('bad',!el.value.trim())}})});
+    form.addEventListener('submit',ev=>{ev.preventDefault(); draft.tried=true; const e=validate();
+      if(e.title||e.place){render(true); const first=document.querySelector('.input.bad'); if(first) first.focus(); return;}
+      const id='mine-'+Date.now(); const m={id,type:draft.type,kind:'memory',title:draft.title.trim(),place:draft.place.trim(),era:draft.era,theme:draft.type==='RECIPE'?'Food & recipes':(draft.type==='SONG'?'Music':'Streets & buildings'),by:'Lotte',saves:0,story:draft.story.trim(),userRecipe:draft.recipe.trim(),public:draft.public,tags:['Local history'],why:['You shared this'],upload:draft.upload,img:draft.upload?'':(draft.sampleImg||'')};
+      if(draft.upload) blobs[id]=draft.img;
+      S.mine.push(m); save(); const pub=draft.public; draft=null;
+      flash=pub?msg('ok','Shared.','Your memory is now in the community archive. People near you will see it in their feed.'):msg('ok','Saved.','Your memory is on your profile. Only you can see it.');
+      go('profile');
+      if(pub){setTimeout(()=>{const mm=S.mine.find(x=>x.id===id); if(mm&&route==='profile'){mm.saves=3;save();flash=msg('ok','3 people saved your memory.','People care about this. Keep sharing.');render(true);}},7000);}
+    });
+  }
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,a'); if(!t) return;
+  const d=t.dataset;
+  if(d.close){ if(e.target.closest('.sheet')&&!t.closest('[data-close]')) return; if(t.classList.contains('scrim')&&e.target!==t) return; closeLayer(); if(t.tagName==='A') return; e.preventDefault(); return;}
+  if(d.why){e.preventDefault(); openWhy(d.why); return;}
+  if(d.fewer){if(!S.hidden.includes(d.fewer)){S.hidden.push(d.fewer);save();} closeLayer(); if(route==='feed') render(true); toast('Got it. You\'ll see fewer things like this.','check'); return;}
+  if(d.interest){
+    const v=d.interest; const i=S.interests.indexOf(v);
+    if(i>=0) S.interests.splice(i,1);
+    else if(S.interests.length>=3){ document.getElementById('limit').innerHTML=msg('warn','You can pick 3.','Tap one you picked to remove it, then pick '+v+'.'); return; }
+    else S.interests.push(v);
+    save(); render(true); return;
+  }
+  if(d.go){ S.onboarded=true; if(d.go==='skip') S.interests=[]; save(); go('feed'); if(d.go==='skip') setTimeout(()=>toast('Showing what\'s popular. Pick interests any time on your profile.','info'),50); return;}
+  if(d.surprise){ const keys=Object.keys(ITEMS); const pool=keys.filter(k=>!S.seen.includes(k)); const list=pool.length?pool:keys; const pick=list[Math.floor(Math.random()*list.length)]; go('item-'+pick); setTimeout(()=>toast(ITEMS[pick].kind==='book'?'Surprise pick from the shelves':'Surprise pick from the archive','spark'),50); return;}
+  if(d.back){ e.preventDefault(); while(prevRoutes.length&&['welcome','share-details',route].includes(prevRoutes[prevRoutes.length-1])) prevRoutes.pop(); go(prevRoutes[prevRoutes.length-1]||'feed'); return;}
+  if(d.save){ const id=d.save; const i=S.saved.indexOf(id); if(i>=0){S.saved.splice(i,1);toast('Removed from saved');} else {S.saved.push(id);toast('Saved to your profile','check');} save(); render(true); return;}
+  if(d.reserve){ const id=d.reserve; const i=S.reserved.indexOf(id); if(i>=0){S.reserved.splice(i,1);toast('Reservation cancelled');} else {S.reserved.push(id);toast('Reserved. You can find it in your profile.','check');} save(); render(true); return;}
+  if(d.going){ const id=d.going; const i=S.going.indexOf(id); if(i>=0){S.going.splice(i,1);toast('You\'re no longer going');} else {S.going.push(id);toast('Added to your profile','check');} save(); render(true); return;}
+  if(d.play){ const id=d.play; if(playing===id){playing=null;render(true);return;} playing=id; render(true); const bar=document.getElementById('pbar'); let w=0; const tick=()=>{ if(playing!==id||!document.getElementById('pbar')) return; w=Math.min(100,w+1); document.getElementById('pbar').style.width=w+'%'; if(w<100) setTimeout(tick,220); else {playing=null; render(true);} }; tick(); return;}
+  if(d.tab){ arch.tab=d.tab; arch.val=({Theme:THEMES,Place:PLACES,Era:ERAS})[d.tab][0]; render(true); return;}
+  if(d.filter){ arch.val=d.filter; render(true); return;}
+  if(d.type){ draft.type=d.type; render(true); return;}
+  if(d.sample){ const s=SAMPLES.find(x=>x.id===d.sample); draft.img=src(s.img); draft.sampleImg=s.img; draft.upload=false; render(true); return;}
+  if(d.clearimg){ draft.img=null; draft.upload=false; render(true); return;}
+  if(d.next){ if(!draft.title&&draft.sampleImg){} go('share-details'); return;}
+  if(d.era){ draft.era=draft.era===d.era?'':d.era; render(true); return;}
+  if(d.public){ draft.public=!draft.public; render(true); return;}
+  if(d.pref){ S.prefs[d.pref]=!S.prefs[d.pref]; save(); applyPrefs(); render(true); return;}
+  if(d.size){ S.prefs.size=+d.size; save(); applyPrefs(); render(true); return;}
+  if(d.reset){ S=fresh(); draft=null; prevRoutes=[]; arch={tab:'Theme',val:'Food & recipes'}; save(); applyPrefs(); go('welcome'); return;}
+});
+document.addEventListener('click',e=>{ if(e.target.classList&&e.target.classList.contains('scrim')) closeLayer(); });
+document.getElementById('skiplink').addEventListener('click',e=>{e.preventDefault();document.getElementById('main').focus()});
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.querySelector('.scrim')) closeLayer(); });
+
+applyPrefs(); render();
+})();
+</script>
