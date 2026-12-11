@@ -1,7 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Until the real site is built, the home page opens the hi-fi prototype.
+  async redirects() {
+    return [
+      { source: "/", destination: "/prototype/index.html", permanent: false },
+      { source: "/prototype", destination: "/prototype/index.html", permanent: false },
+    ];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
