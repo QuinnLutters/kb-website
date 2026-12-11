@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# KB Website
 
-## Getting Started
+The website side of our Industry Project for AmeXio and the Royal Library (KB). It makes the community archive accessible outside the library.
 
-First, run the development server:
+Live site: https://kb-website-teal.vercel.app
+
+Built with Next.js (App Router), TypeScript and Tailwind CSS, and deployed on Vercel.
+
+## Getting started
+
+You need Node.js 20 or newer and Git. Accept the collaborator invite for this repo first, then run:
 
 ```bash
+git clone https://github.com/QuinnLutters/kb-website.git
+cd kb-website
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. The page updates while you edit. The home page lives in `src/app/page.tsx`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How we work
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Never push straight to `main`, because every change on `main` goes live on the site right away.
 
-## Learn More
+1. Pull the latest `main` before you start: `git checkout main && git pull`.
+2. Make a branch for your task, named after it: `git checkout -b feature/archive-feed`.
+3. Commit small steps with a clear message, then push your branch: `git push -u origin feature/archive-feed`.
+4. Open a pull request on GitHub. Vercel adds a preview link to it within a few minutes, so you can test the change and share it.
+5. At least one teammate reviews the pull request before it is merged, as agreed in the team alignment meeting. Final products also need an accessibility check, since everything we deliver has to meet WCAG.
+6. Merge the pull request. The live site updates on its own.
 
-To learn more about Next.js, take a look at the following resources:
+Before you open a pull request, check that `npm run build` and `npm run lint` pass. A failing build also fails the Vercel preview.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## No secrets in the code
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+This repo is public, so anyone can read it. API keys, passwords and tokens never go in the code or in a commit. Ask Quinn to add them in Vercel (Settings, Environment Variables). For local work you get them in a `.env.local` file, which Git ignores.
 
-## Deploy on Vercel
+## Useful links
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Next.js docs: https://nextjs.org/docs
+- Tailwind CSS docs: https://tailwindcss.com/docs
+- Vercel project (Quinn has access): https://vercel.com/quinn-lutters/kb-website
