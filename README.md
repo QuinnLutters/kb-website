@@ -17,7 +17,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. The page updates while you edit. The home page lives in `src/app/page.tsx`.
+Open http://localhost:3000. The page updates while you edit. The feed lives in `src/app/(feed)/page.tsx`. All texts are in `src/data/content.ts` and the photos with their credits in `src/data/photos.ts`, so you can add a memory there without touching the pages. Open `/restart` to clear your choices and start again, for example between two test participants.
 
 ## How we work
 
